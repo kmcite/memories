@@ -4,6 +4,8 @@
 
 #include "flutter/generated_plugin_registrant.h"
 
+#include "image_picker.h"
+
 FlutterWindow::FlutterWindow(const flutter::DartProject& project)
     : project_(project) {}
 
@@ -25,6 +27,18 @@ bool FlutterWindow::OnCreate() {
     return false;
   }
   RegisterPlugins(flutter_controller_->engine());
+  image_picker_ = std::make_unique<memories::ImagePickerHost>();
+  memories::ImagePickerApi::SetUp(
+      flutter_controller_->engine()->messenger(), image_picker_.get());
+  database_ = std::make_unique<memories::DatabaseHost>();
+  memories_database::DatabaseApi::SetUp(
+      flutter_controller_->engine()->messenger(), database_.get());
+  preferences_ = std::make_unique<memories::PreferencesHost>();
+  memories_preferences::PreferencesApi::SetUp(
+      flutter_controller_->engine()->messenger(), preferences_.get());
+  biometric_lock_ = std::make_unique<memories::BiometricLockHost>();
+  memories_biometric::BiometricLockApi::SetUp(
+      flutter_controller_->engine()->messenger(), biometric_lock_.get());
   SetChildContent(flutter_controller_->view()->GetNativeWindow());
 
   flutter_controller_->engine()->SetNextFrameCallback([&]() {

@@ -1,10 +1,14 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:memories/business/navigation.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
+import 'package:memories/business/app_router.dart';
 import 'package:memories/domain/models/memory.dart';
-import 'package:memories/features/memories/memory_page.dart';
+import 'package:memories/features/memories/memory_screen.dart';
+import 'package:memories/features/photo_viewer.dart';
+import 'package:memories/features/widgets.dart';
+import 'package:memories/utils/theme.dart';
 
 extension _RelativeTime on DateTime {
   String get relative {
@@ -17,29 +21,35 @@ extension _RelativeTime on DateTime {
 }
 
 class MemoryTile extends StatelessWidget {
-  const MemoryTile({super.key, required this.memory});
+  const MemoryTile({
+    required this.memory,
+    super.key,
+  });
 
   final Memory memory;
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final scheme = context.colorScheme;
     final meta = [
       if (memory.mood.isNotEmpty) memory.mood,
       memory.createdAt.relative,
     ].join(' · ');
 
-    return Padding(
-      padding: const EdgeInsets.all(8.0),
-      child: ListTile(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+    return AppListTileCard(
+      onTap: () => context.router.push(
+        MemoryScreen(memory: memory),
+      ),
+      child: GlassListTile(
+        contentPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+        titleStyle: theme.textTheme.titleMedium?.copyWith(
+          fontWeight: FontWeight.w600,
+          color: scheme.onSurface,
         ),
-        // contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+        subtitleStyle: theme.textTheme.bodyMedium?.copyWith(
+          color: scheme.onSurface,
+        ),
         leading: _Thumbnail(memory: memory),
-        onTap: () => navigateTo(
-          MemoryPage(memory: memory),
-        ),
         title: Text(
           memory.title.isEmpty ? 'Untitled' : memory.title,
           style: theme.textTheme.titleMedium?.copyWith(
@@ -55,7 +65,7 @@ class MemoryTile extends StatelessWidget {
             Text(
               meta,
               style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
+                color: scheme.onSurfaceVariant,
               ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -70,11 +80,12 @@ class MemoryTile extends StatelessWidget {
               ),
             ],
             if (memory.tags.isNotEmpty) ...[
-              const SizedBox(height: 4),
+              const SizedBox(height: 6),
               Text(
                 memory.tags.map((t) => '#${t.value}').join(' '),
                 style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.primary,
+                  color: scheme.primary,
+                  fontWeight: FontWeight.w500,
                 ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -83,7 +94,7 @@ class MemoryTile extends StatelessWidget {
           ],
         ),
         trailing: memory.isPinned
-            ? Icon(Icons.push_pin, size: 18, color: theme.colorScheme.primary)
+            ? Icon(Icons.push_pin_rounded, size: 20, color: scheme.primary)
             : null,
       ),
     );
@@ -102,14 +113,14 @@ class _Thumbnail extends StatelessWidget {
         .firstOrNull;
 
     if (imageMedia != null) {
-      return ClipRRect(
-        borderRadius: BorderRadius.circular(8),
-        child: Image.file(
-          File(imageMedia.path),
-          width: 48,
-          height: 48,
-          fit: BoxFit.cover,
-          errorBuilder: (_, __, ___) => _placeholder(context),
+      return AppThumbnailFrame(
+        child: PhotoHeroThumbnail(
+          media: imageMedia,
+          child: Image.file(
+            File(imageMedia.path),
+            fit: BoxFit.cover,
+            errorBuilder: (_, __, ___) => _placeholder(context),
+          ),
         ),
       );
     }
@@ -117,13 +128,15 @@ class _Thumbnail extends StatelessWidget {
   }
 
   Widget _placeholder(BuildContext context) {
-    return SizedBox(
-      width: 48,
-      height: 48,
-      child: Icon(
-        Icons.photo_library_outlined,
-        size: 28,
-        color: Theme.of(context).colorScheme.onSurfaceVariant,
+    final scheme = context.colorScheme;
+    return AppThumbnailFrame(
+      child: ColoredBox(
+        color: scheme.surfaceContainerHighest,
+        child: Icon(
+          Icons.photo_library_outlined,
+          size: 26,
+          color: scheme.onSurfaceVariant,
+        ),
       ),
     );
   }

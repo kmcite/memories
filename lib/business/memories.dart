@@ -1,21 +1,20 @@
-import 'dart:async';
-
-import 'package:memories/domain/api/crud_repository.dart';
+import 'package:memories/domain/repositories/memories_repository.dart';
 import 'package:memories/domain/models/memory.dart';
-import 'package:memories/main.dart';
+import 'package:memories/utils/provider.dart';
+import 'package:memories/utils/reactive.dart';
 
-final memoriesStateProvider = provider(
-  (ref) => MemoriesState(ref(memoriesRepositoryProvider)),
+final memoriesProvider = provider(
+  (f) => Memories(memoriesRepositoryProvider(f)),
 );
 
-class MemoriesState extends Notifier {
-  final CrudRepository<Memory> memoriesRepository;
-  MemoriesState(this.memoriesRepository) {
-    memoriesRepository.watch().listen(memories.set);
+class Memories extends ListSignal<Memory> {
+  Memories(this.memoriesRepository) : super([]) {
+    memoriesRepository.watch().listen(set);
   }
-  late final memories = signal(<Memory>[]);
 
-  FutureOr<void> deleteMemory(int id) async {
+  final MemoriesRepository memoriesRepository;
+
+  void delete(int id) async {
     await memoriesRepository.remove(id);
   }
 }

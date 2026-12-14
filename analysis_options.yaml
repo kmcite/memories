@@ -28,4 +28,17 @@ linter:
 # https://dart.dev/guides/language/analysis-options
 formatter:
   trailing_commas: preserve
+analyzer:
+  enable-experiment:
+    - primary-constructors
+  errors:
+    deprecated_member_use: ignore
+  exclude:
+    - build/**
+    - android/**
+    - ios/**
+    - web/**
+    - windows/**
+    - macos/**
+    - linux/**
   

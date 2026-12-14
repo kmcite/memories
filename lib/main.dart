@@ -1,65 +1,52 @@
 import 'package:flutter_native_splash/flutter_native_splash.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
+import 'package:memories/business/app_lifecycle.dart';
+import 'package:memories/business/app_router.dart';
 import 'package:memories/business/dark.dart';
-import 'package:memories/business/navigation.dart';
-import 'package:memories/features/memories/memories_page.dart';
-import 'package:memories/main.dart';
-import 'package:memories/domain/api/crud_repository.dart';
-import 'package:memories/objectbox.g.dart' hide Store;
+import 'package:memories/services/package_info.dart';
+import 'package:memories/utils/provider.dart';
+import 'package:memories/utils/reactive.dart';
+import 'package:memories/utils/theme.dart';
+import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:path/path.dart';
-import 'package:path_provider/path_provider.dart';
-export 'main.dart';
-export 'dart:developer' show log;
-export 'dart:io';
-export 'package:manager/manager.dart';
-export 'package:memories/features/memories/memory_page.dart';
-export 'package:flutter/material.dart';
-export 'package:memories/utils/notifier.dart';
 
 void main() async {
   FlutterNativeSplash.preserve(
     widgetsBinding: WidgetsFlutterBinding.ensureInitialized(),
   );
-  final appInfo = await PackageInfo.fromPlatform();
-  final path = await getApplicationDocumentsDirectory();
-  objects = await openStore(
-    directory: join(path.path, appInfo.appName),
-  );
 
+  final packageInfo = await PackageInfo.fromPlatform();
+  await LiquidGlassWidgets.initialize();
   runApp(
-    ProviderScope(
-      observer: LoggingObserver(),
-      child: App(),
+    LiquidGlassWidgets.wrap(
+      brightnessResolver: Theme.maybeBrightnessOf,
+      child: ProviderScope(
+        overrides: [
+          packageInfoProvider.override(packageInfo),
+        ],
+        child: AppConsumer(),
+      ),
     ),
   );
 }
 
-class App extends StatelessWidget {
-  const App({super.key});
+class AppConsumer extends Consumer {
+  const AppConsumer({super.key});
 
   @override
   Widget build(BuildContext context) {
     FlutterNativeSplash.remove();
-    final darkState = context(darkStateProvider);
-    return MaterialApp(
+    final dark = darkProvider(context);
+    final router = routerProvider(context);
+    return MaterialApp.router(
+      routerConfig: router,
       debugShowCheckedModeBanner: false,
-      navigatorKey: navigator,
-      home: MemoriesPage(),
-      theme: ThemeData.light().copyWith(
-        inputDecorationTheme: InputDecorationTheme(
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-        ),
+      theme: AppTheme.light(),
+      darkTheme: AppTheme.dark(),
+      themeMode: dark.themeMode,
+      builder: (context, child) => AppLifecycleObserver(
+        child: child ?? const SizedBox.shrink(),
       ),
-      darkTheme: ThemeData.dark().copyWith(
-        inputDecorationTheme: InputDecorationTheme(
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-        ),
-      ),
-      themeMode: darkState.dark() ? ThemeMode.dark : ThemeMode.light,
     );
   }
 }

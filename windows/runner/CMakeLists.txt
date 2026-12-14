@@ -7,6 +7,14 @@ project(runner LANGUAGES CXX)
 #
 # Any new source files that you add to the application should be added here.
 add_executable(${BINARY_NAME} WIN32
+  "database_api.g.cpp"
+  "database_service.cpp"
+  "preferences_api.g.cpp"
+  "preferences_service.cpp"
+  "biometric_lock_api.g.cpp"
+  "biometric_lock_service.cpp"
+  "image_picker.cpp"
+  "image_picker_api.g.cpp"
   "flutter_window.cpp"
   "main.cpp"
   "utils.cpp"
@@ -30,10 +38,18 @@ target_compile_definitions(${BINARY_NAME} PRIVATE "FLUTTER_VERSION_BUILD=${FLUTT
 # Disable Windows macros that collide with C++ standard library functions.
 target_compile_definitions(${BINARY_NAME} PRIVATE "NOMINMAX")
 
+# winsqlite3.h includes <experimental/coroutine>, which MSVC 14.51+ rejects
+# unless this deprecation is silenced.
+target_compile_definitions(${BINARY_NAME} PRIVATE "_SILENCE_EXPERIMENTAL_COROUTINE_DEPRECATION_WARNINGS")
+
 # Add dependency libraries and include directories. Add any application-specific
 # dependencies here.
 target_link_libraries(${BINARY_NAME} PRIVATE flutter flutter_wrapper_app)
 target_link_libraries(${BINARY_NAME} PRIVATE "dwmapi.lib")
+target_link_libraries(${BINARY_NAME} PRIVATE "ole32.lib")
+target_link_libraries(${BINARY_NAME} PRIVATE "uuid.lib")
+target_link_libraries(${BINARY_NAME} PRIVATE "winsqlite3.lib")
+target_link_libraries(${BINARY_NAME} PRIVATE "windowsapp")
 target_include_directories(${BINARY_NAME} PRIVATE "${CMAKE_SOURCE_DIR}")
 
 # Run the Flutter tool portions of the build. This must not be removed.
